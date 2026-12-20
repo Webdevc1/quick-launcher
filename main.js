@@ -16,6 +16,9 @@ let win = null, tray = null, cfg = {}, cfgPath = '', running = false;
 // and asks the first one to show itself.
 if (!app.requestSingleInstanceLock()) { app.exit(0); return; }
 app.on('second-instance', () => showWin());
+// Taskbar: own icon, and stacks under the pinned 'Quick Launcher' icon (same ID as the shortcut).
+const TASKBAR_ID = 'The5Seas.QuickLauncher';
+if (process.platform === 'win32') app.setAppUserModelId(TASKBAR_ID);
 let quitting = false;
 app.on('before-quit', () => { quitting = true; });
 
@@ -128,7 +131,8 @@ async function launchApp(step) {
   if (await isRunning(step.process)) return { state: 'already', note: 'already open' };
 
   const list = await getStartApps();
-  const hit = step.startMenu ? findStartApp(list, step.startMenu) : null;
+  // Start menu entries can't take arguments, so steps with args (e.g. Chrome + a URL) go straight to paths.
+  const hit = step.startMenu && !step.args ? findStartApp(list, step.startMenu) : null;
   if (hit) {
     if (/^[a-z]+:\/\//i.test(hit.AppID)) { if (!MOCK) await shell.openExternal(hit.AppID); }
     else detach('explorer.exe', ['shell:AppsFolder\\' + hit.AppID]);
@@ -138,7 +142,12 @@ async function launchApp(step) {
   for (const raw of step.paths || []) {
     const p = expandEnv(raw);
     if (p && fs.existsSync(p)) {
-      detach(p, [], { cwd: path.dirname(p) });        // OBS needs its own folder as working dir
+      if (/\.(lnk|bat|cmd|url)$/i.test(p)) {        // shortcuts and .bat files: let Windows open them
+        const err = await shell.openPath(p);
+        if (err) continue;
+      } else {
+        detach(p, (step.args || []).map(expandEnv), { cwd: path.dirname(p) });   // OBS needs its own folder as working dir
+      }
       return { state: 'sent', note: 'opening…' };
     }
   }
@@ -227,11 +236,13 @@ function createWindow() {
   win = new BrowserWindow({
     width: W, height: H, x: pos.x, y: pos.y,
     frame: false, transparent: true, resizable: false, maximizable: false, fullscreenable: false,
-    skipTaskbar: true, alwaysOnTop: !!cfg.pinned, show: false, hasShadow: false,
-    title: 'Quick Launcher', icon: path.join(__dirname, 'icon.png'),
+    skipTaskbar: false, alwaysOnTop: !!cfg.pinned, show: false, hasShadow: false,
+    title: 'Quick Launcher', icon: path.join(__dirname, 'app.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   win.loadFile('widget.html');
+  if (process.platform === 'win32') win.setAppDetails({ appId: TASKBAR_ID, appIconPath: path.join(__dirname, 'app.ico'),
+    relaunchCommand: `"${process.execPath}" "${__dirname}"`, relaunchDisplayName: 'Quick Launcher' });
   win.once('ready-to-show', () => { win.showInactive(); });
   win.on('moved', () => { const [x, y] = win.getPosition(); cfg.pos = { x, y }; saveCfg(); });
   // Alt+F4 or similar hides it to the tray instead of leaving an app with no window.
