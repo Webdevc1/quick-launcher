@@ -1,0 +1,93 @@
+{
+  "_help": "Each script is a list of steps. Step types: app (open a program), open (a website or file), command (run anything), wait (pause). See README.md for examples. Save this file and the widget picks up the change by itself.",
+  "scripts": [
+    {
+      "id": "stream-setup",
+      "name": "Stream setup",
+      "description": "OBS + Warudo + Claude",
+      "steps": [
+        {
+          "type": "app",
+          "label": "OBS",
+          "startMenu": ["OBS Studio (64bit)", "OBS Studio"],
+          "process": "obs64.exe",
+          "paths": [
+            "%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe",
+            "%ProgramFiles(x86)%\\Steam\\steamapps\\common\\OBS Studio\\bin\\64bit\\obs64.exe"
+          ],
+          "uri": "steam://rungameid/1905180"
+        },
+        {
+          "type": "app",
+          "label": "Warudo",
+          "startMenu": ["Warudo"],
+          "process": "Warudo.exe",
+          "paths": [
+            "%ProgramFiles(x86)%\\Steam\\steamapps\\common\\Warudo\\Warudo.exe"
+          ],
+          "uri": "steam://rungameid/2079120"
+        },
+        {
+          "type": "app",
+          "label": "Claude",
+          "startMenu": ["Claude"],
+          "process": "claude.exe",
+          "paths": [
+            "%LOCALAPPDATA%\\AnthropicClaude\\claude.exe"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs",
+      "name": "Open OBS",
+      "description": "Just OBS",
+      "steps": [
+        {
+          "type": "app",
+          "label": "OBS",
+          "startMenu": ["OBS Studio (64bit)", "OBS Studio"],
+          "process": "obs64.exe",
+          "paths": [
+            "%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe",
+            "%ProgramFiles(x86)%\\Steam\\steamapps\\common\\OBS Studio\\bin\\64bit\\obs64.exe"
+          ],
+          "uri": "steam://rungameid/1905180"
+        }
+      ]
+    },
+    {
+      "id": "warudo",
+      "name": "Open Warudo",
+      "description": "Just Warudo",
+      "steps": [
+        {
+          "type": "app",
+          "label": "Warudo",
+          "startMenu": ["Warudo"],
+          "process": "Warudo.exe",
+          "paths": [
+            "%ProgramFiles(x86)%\\Steam\\steamapps\\common\\Warudo\\Warudo.exe"
+          ],
+          "uri": "steam://rungameid/2079120"
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Open Claude",
+      "description": "Just the Claude app",
+      "steps": [
+        {
+          "type": "app",
+          "label": "Claude",
+          "startMenu": ["Claude"],
+          "process": "claude.exe",
+          "paths": [
+            "%LOCALAPPDATA%\\AnthropicClaude\\claude.exe"
+          ]
+        }
+      ]
+    }
+  ]
+}
