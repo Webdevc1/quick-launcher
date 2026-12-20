@@ -9,7 +9,10 @@
         {
           "type": "app",
           "label": "OBS",
-          "startMenu": ["OBS Studio (64bit)", "OBS Studio"],
+          "startMenu": [
+            "OBS Studio (64bit)",
+            "OBS Studio"
+          ],
           "process": "obs64.exe",
           "paths": [
             "%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe",
@@ -20,7 +23,9 @@
         {
           "type": "app",
           "label": "Warudo",
-          "startMenu": ["Warudo"],
+          "startMenu": [
+            "Warudo"
+          ],
           "process": "Warudo.exe",
           "paths": [
             "%ProgramFiles(x86)%\\Steam\\steamapps\\common\\Warudo\\Warudo.exe"
@@ -30,10 +35,87 @@
         {
           "type": "app",
           "label": "Claude",
-          "startMenu": ["Claude"],
+          "startMenu": [
+            "Claude"
+          ],
           "process": "claude.exe",
           "paths": [
             "%LOCALAPPDATA%\\AnthropicClaude\\claude.exe"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-setup",
+      "name": "Coding setup",
+      "description": "VS Code, GitHub, Claude, Terminal, Task Manager, Usage, Alcom",
+      "steps": [
+        {
+          "type": "app",
+          "label": "VS Code",
+          "startMenu": [
+            "Visual Studio Code"
+          ],
+          "process": "Code.exe",
+          "paths": [
+            "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
+            "%ProgramFiles%\\Microsoft VS Code\\Code.exe"
+          ]
+        },
+        {
+          "type": "app",
+          "label": "Chrome → GitHub",
+          "paths": [
+            "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe",
+            "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe",
+            "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"
+          ],
+          "args": [
+            "https://github.com"
+          ],
+          "uri": "https://github.com"
+        },
+        {
+          "type": "app",
+          "label": "Claude",
+          "startMenu": [
+            "Claude"
+          ],
+          "process": "claude.exe",
+          "paths": [
+            "%LOCALAPPDATA%\\AnthropicClaude\\claude.exe"
+          ]
+        },
+        {
+          "type": "app",
+          "label": "Terminal",
+          "startMenu": [
+            "Terminal",
+            "Windows Terminal"
+          ],
+          "paths": [
+            "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\wt.exe",
+            "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+          ]
+        },
+        {
+          "type": "open",
+          "label": "Task Manager",
+          "target": "%SystemRoot%\\System32\\Taskmgr.exe"
+        },
+        {
+          "type": "app",
+          "label": "Claude Usage",
+          "paths": [
+            "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\The 5 Seas\\Claude Usage.lnk"
+          ]
+        },
+        {
+          "type": "app",
+          "label": "Alcom",
+          "paths": [
+            "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\The 5 Seas\\Alcom.lnk",
+            "C:\\The_5_Seas\\alcom-mate\\run.bat"
           ]
         }
       ]
@@ -46,7 +128,10 @@
         {
           "type": "app",
           "label": "OBS",
-          "startMenu": ["OBS Studio (64bit)", "OBS Studio"],
+          "startMenu": [
+            "OBS Studio (64bit)",
+            "OBS Studio"
+          ],
           "process": "obs64.exe",
           "paths": [
             "%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe",
@@ -64,7 +149,9 @@
         {
           "type": "app",
           "label": "Warudo",
-          "startMenu": ["Warudo"],
+          "startMenu": [
+            "Warudo"
+          ],
           "process": "Warudo.exe",
           "paths": [
             "%ProgramFiles(x86)%\\Steam\\steamapps\\common\\Warudo\\Warudo.exe"
@@ -81,7 +168,9 @@
         {
           "type": "app",
           "label": "Claude",
-          "startMenu": ["Claude"],
+          "startMenu": [
+            "Claude"
+          ],
           "process": "claude.exe",
           "paths": [
             "%LOCALAPPDATA%\\AnthropicClaude\\claude.exe"
