@@ -30,7 +30,6 @@
       linear-gradient(180deg, rgba(10, 30, 48, .96), rgba(4, 13, 26, .97));
     border: 1px solid var(--line);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
-    -webkit-app-region: drag;
     overflow: visible;
   }
   .card::after { /* faint caustic lines */
@@ -38,7 +37,9 @@
     background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(120,230,255,.025) 22px 23px);
   }
 
-  header { display: flex; align-items: center; gap: 8px; height: 22px; }
+  header { display: flex; align-items: center; gap: 4px; height: 22px; position: relative; z-index: 2; }
+  /* Only this strip drags the window. Nothing clickable lives inside it (Windows eats clicks inside drag areas). */
+  .handle { flex: 1; display: flex; align-items: center; gap: 8px; height: 22px; cursor: move; }
   .sonar { width: 14px; height: 14px; border-radius: 50%; position: relative;
     background: radial-gradient(circle, var(--glow) 0 3px, transparent 3.5px); }
   .sonar::before, .sonar::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
@@ -46,14 +47,14 @@
   .sonar::after { animation-delay: 1.6s; }
   @keyframes ping { 0% { transform: scale(.3); opacity: .9 } 100% { transform: scale(1.5); opacity: 0 } }
   .title { font-size: 11px; font-weight: 700; letter-spacing: .22em; color: var(--dim); flex: 1; }
-  .icon-btn { -webkit-app-region: no-drag; width: 22px; height: 22px; border-radius: 7px; border: 0;
+  .icon-btn { width: 22px; height: 22px; border-radius: 7px; border: 0;
     background: transparent; color: var(--faint); display: grid; place-items: center; cursor: pointer; }
   .icon-btn:hover { background: rgba(120,230,255,.10); color: var(--ink); }
-  .icon-btn.on { color: var(--glow); }
+  .icon-btn.on { color: var(--glow); background: rgba(56,225,232,.18); box-shadow: inset 0 0 0 1px rgba(56,225,232,.45); }
   .icon-btn svg { width: 13px; height: 13px; }
 
   /* dropdown */
-  .picker { -webkit-app-region: no-drag; position: relative; margin-top: 10px; }
+  .picker { position: relative; margin-top: 10px; }
   .picked { width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--line);
     background: rgba(255,255,255,.035); color: var(--ink); display: flex; align-items: center;
     padding: 0 12px; gap: 10px; cursor: pointer; text-align: left; font: inherit; }
@@ -73,7 +74,7 @@
   .list::-webkit-scrollbar { width: 6px } .list::-webkit-scrollbar-thumb { background: rgba(120,230,255,.25); border-radius: 3px }
 
   /* the big curved-cuboid Start button */
-  .start { -webkit-app-region: no-drag; display: block; width: 100%; height: 52px; margin-top: 12px;
+  .start { display: block; width: 100%; height: 52px; margin-top: 12px;
     border: 0; border-radius: 16px; cursor: pointer; position: relative; overflow: hidden;
     font: 800 16px/1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: .28em;
     color: #022a33; text-indent: .28em;
@@ -94,7 +95,7 @@
     box-shadow: 0 6px 0 #0d6b45, 0 10px 22px rgba(60, 240, 160, .30), inset 0 2px 0 rgba(255,255,255,.65); }
 
   /* status */
-  .status { margin-top: 15px; height: 52px; overflow-y: auto; font-size: 11.5px; -webkit-app-region: no-drag; }
+  .status { margin-top: 15px; height: 52px; overflow-y: auto; font-size: 11.5px; }
   .status::-webkit-scrollbar { width: 0 }
   .row { display: flex; align-items: center; gap: 8px; height: 17px; }
   .row .lbl { flex: 1; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -117,8 +118,7 @@
 <body>
   <div class="card">
     <header>
-      <div class="sonar"></div>
-      <div class="title">LAUNCHER</div>
+      <div class="handle" title="Drag to move"><div class="sonar"></div><div class="title">LAUNCHER</div></div>
       <button class="icon-btn" id="pin" title="Keep on top of other windows">
         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M9.8 1.2a.75.75 0 0 1 1.06 0l3.94 3.94a.75.75 0 0 1 0 1.06l-.9.9a1.5 1.5 0 0 1-1.38.4l-1.86 1.86.3 2.4a.75.75 0 0 1-.21.62l-.9.9a.75.75 0 0 1-1.06 0L6.5 11.06 3.03 14.53a.75.75 0 1 1-1.06-1.06L5.44 10 3.12 7.69a.75.75 0 0 1 0-1.06l.9-.9a.75.75 0 0 1 .62-.21l2.4.3L8.9 3.96a1.5 1.5 0 0 1 .4-1.38z"/></svg>
       </button>
@@ -251,8 +251,17 @@ L.onProgress((m) => {
   }
 });
 
-$('pin').addEventListener('click', async () => { $('pin').classList.toggle('on', await L.togglePin()); });
-$('hide').addEventListener('click', () => L.hide());
+$('pin').addEventListener('click', async () => { L.log('click pin'); $('pin').classList.toggle('on', await L.togglePin()); });
+$('hide').addEventListener('click', () => { L.log('click hide'); L.hide(); });
+$('picked').addEventListener('click', () => L.log('click dropdown'));
+$('start').addEventListener('click', () => L.log('click start'));
+window.addEventListener('error', (e) => L.log('renderer error: ' + e.message));
+document.addEventListener('mousedown', (e) => L.log('mousedown on ' + (e.target.closest('[id]') || {}).id), true);
+
+// Dragging done in code (Windows' built-in drag areas swallow clicks on transparent windows).
+document.querySelector('.handle').addEventListener('mousedown', (e) => { if (e.button === 0) { e.preventDefault(); L.dragStart(); } });
+document.addEventListener('mouseup', () => L.dragEnd());
+window.addEventListener('blur', () => L.dragEnd());
 L.onPinChanged((v) => $('pin').classList.toggle('on', v));
 L.onScriptsChanged(load);
 load();

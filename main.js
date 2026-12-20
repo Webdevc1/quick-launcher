@@ -12,8 +12,27 @@ const SHORTCUT_NAME = 'Quick Launcher.lnk';
 
 let win = null, tray = null, cfg = {}, cfgPath = '', running = false;
 
-if (!app.requestSingleInstanceLock()) { app.quit(); }
-app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
+// Only one launcher at a time. A second copy exits right away (before doing anything else)
+// and asks the first one to show itself.
+if (!app.requestSingleInstanceLock()) { app.exit(0); return; }
+app.on('second-instance', () => showWin());
+let quitting = false;
+app.on('before-quit', () => { quitting = true; });
+
+function showWin() {
+  if (!win || win.isDestroyed()) createWindow();
+  else { win.show(); win.focus(); }
+}
+
+// ---------- log (launcher.log next to this file, kept small) ----------
+const LOG_FILE = path.join(__dirname, 'launcher.log');
+function log(msg) {
+  try {
+    if (fs.existsSync(LOG_FILE) && fs.statSync(LOG_FILE).size > 200000) fs.writeFileSync(LOG_FILE, '');
+    fs.appendFileSync(LOG_FILE, `${new Date().toISOString()} ${msg}\n`);
+  } catch {}
+}
+process.on('uncaughtException', (e) => log('main error: ' + (e && e.stack || e)));
 
 // ---------- settings ----------
 function loadCfg() {
@@ -215,6 +234,9 @@ function createWindow() {
   win.loadFile('widget.html');
   win.once('ready-to-show', () => { win.showInactive(); });
   win.on('moved', () => { const [x, y] = win.getPosition(); cfg.pos = { x, y }; saveCfg(); });
+  // Alt+F4 or similar hides it to the tray instead of leaving an app with no window.
+  win.on('close', (e) => { if (!quitting) { e.preventDefault(); win.hide(); log('close -> hidden to tray'); } });
+  win.on('closed', () => { win = null; });
 }
 
 function setPinned(v) {
@@ -227,10 +249,10 @@ function buildTray() {
   if (!tray) {
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 }));
     tray.setToolTip('Quick Launcher');
-    tray.on('click', () => { if (win) { win.isVisible() ? win.hide() : win.show(); } });
+    tray.on('click', () => { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); else showWin(); });
   }
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Show widget', click: () => win && win.show() },
+    { label: 'Show widget', click: () => showWin() },
     { label: 'Keep on top of windows', type: 'checkbox', checked: !!cfg.pinned, click: (m) => setPinned(m.checked) },
     { label: 'Start when I sign in', type: 'checkbox', checked: getAutoStart() || (MOCK && !!cfg.autoStart), click: (m) => { setAutoStart(m.checked); buildTray(); } },
     { type: 'separator' },
@@ -238,6 +260,7 @@ function buildTray() {
     { label: 'Open launcher folder', click: () => shell.openPath(__dirname) },
     { label: 'Reset position', click: () => { const wa = screen.getPrimaryDisplay().workArea; win && win.setPosition(wa.x + wa.width - W - 24, wa.y + 24); } },
     { type: 'separator' },
+    { label: 'Restart widget', click: () => { app.relaunch(); app.exit(0); } },
     { label: 'Quit', click: () => app.quit() },
   ]));
 }
@@ -249,8 +272,40 @@ ipcMain.handle('state', () => {
 });
 ipcMain.handle('run', (_e, id) => runScript(id));
 ipcMain.on('select', (_e, id) => { cfg.selected = id; saveCfg(); });
-ipcMain.handle('pin', () => { setPinned(!cfg.pinned); return !!cfg.pinned; });
-ipcMain.on('hide', () => win && win.hide());
+ipcMain.handle('pin', () => { setPinned(!cfg.pinned); log('pinned=' + cfg.pinned + ' alwaysOnTop=' + (win && win.isAlwaysOnTop())); return !!cfg.pinned; });
+ipcMain.on('hide', () => {
+  if (!win) return;
+  win.hide();
+  log('hidden, visible=' + win.isVisible());
+  if (!cfg.hideTipShown && tray && process.platform === 'win32') {
+    cfg.hideTipShown = true; saveCfg();
+    try { tray.displayBalloon({ title: 'Launcher is hiding here', content: 'Click this tray icon to bring it back.', iconType: 'info' }); } catch {}
+  }
+});
+ipcMain.on('log', (_e, m) => log('ui: ' + m));
+
+// Manual window dragging: follow the cursor until the mouse button comes up.
+let drag = null;
+ipcMain.on('drag-start', () => {
+  if (!win || drag) return;
+  const c = screen.getCursorScreenPoint();
+  const [wx, wy] = win.getPosition();
+  drag = { dx: c.x - wx, dy: c.y - wy, timer: null, started: Date.now() };
+  drag.timer = setInterval(() => {
+    if (!win || win.isDestroyed()) return endDrag();
+    const p = screen.getCursorScreenPoint();
+    const [x, y] = win.getPosition();
+    const nx = p.x - drag.dx, ny = p.y - drag.dy;
+    if (nx !== x || ny !== y) win.setPosition(nx, ny);
+    if (Date.now() - drag.started > 60000) endDrag();   // safety net
+  }, 12);
+});
+function endDrag() {
+  if (!drag) return;
+  clearInterval(drag.timer); drag = null;
+  if (win && !win.isDestroyed()) { const [x, y] = win.getPosition(); cfg.pos = { x, y }; saveCfg(); }
+}
+ipcMain.on('drag-end', endDrag);
 ipcMain.on('resize', (_e, h) => {
   if (!win) return;
   const height = Math.max(H, Math.min(520, Math.round(h)));
@@ -259,6 +314,7 @@ ipcMain.on('resize', (_e, h) => {
 
 app.whenReady().then(() => {
   loadCfg();
+  log(`started: electron ${process.versions.electron}, ${process.platform}, exe ${process.execPath}`);
   if (cfg.autoStart === undefined) setAutoStart(true);   // first run: turn on "start when I sign in"
   else if (cfg.autoStart) setAutoStart(true);   // rewrite each time, so it still works if the folder moves
   createWindow();
