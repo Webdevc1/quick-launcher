@@ -2,6 +2,78 @@
   "_help": "Each script is a list of steps. Step types: app (open a program), open (a website or file), command (run anything), wait (pause). See README.md for examples. Save this file and the widget picks up the change by itself.",
   "scripts": [
     {
+      "id": "mode-coding",
+      "name": "Coding mode",
+      "description": "VS Code, GitHub, Claude, Terminal side by side",
+      "steps": [
+        {
+          "type": "command",
+          "label": "Coding mode",
+          "run": "C:\\The_5_Seas\\autopilot\\do.bat mode coding"
+        }
+      ]
+    },
+    {
+      "id": "mode-streaming",
+      "name": "Streaming mode",
+      "description": "OBS, Warudo and Melvi, closes Slack and calls",
+      "steps": [
+        {
+          "type": "command",
+          "label": "Streaming mode",
+          "run": "C:\\The_5_Seas\\autopilot\\do.bat mode streaming"
+        }
+      ]
+    },
+    {
+      "id": "mode-gaming",
+      "name": "Gaming mode",
+      "description": "Steam, closes what slows a game down",
+      "steps": [
+        {
+          "type": "command",
+          "label": "Gaming mode",
+          "run": "C:\\The_5_Seas\\autopilot\\do.bat mode gaming"
+        }
+      ]
+    },
+    {
+      "id": "mode-study",
+      "name": "Study mode",
+      "description": "Chrome and your explain-back questions",
+      "steps": [
+        {
+          "type": "command",
+          "label": "Study mode",
+          "run": "C:\\The_5_Seas\\autopilot\\do.bat mode study"
+        }
+      ]
+    },
+    {
+      "id": "autopilot",
+      "name": "Autopilot",
+      "description": "Opens the autopilot window",
+      "steps": [
+        {
+          "type": "command",
+          "label": "Autopilot",
+          "run": "C:\\The_5_Seas\\autopilot\\run.bat"
+        }
+      ]
+    },
+    {
+      "id": "checkup",
+      "name": "Checkup",
+      "description": "What needs you, and is anything slow? Alcom says it",
+      "steps": [
+        {
+          "type": "command",
+          "label": "Checkup",
+          "run": "C:\\The_5_Seas\\autopilot\\do.bat checkup"
+        }
+      ]
+    },
+    {
       "id": "stream-setup",
       "name": "Stream setup",
       "description": "OBS + Warudo + Claude",
@@ -116,6 +188,20 @@
           "paths": [
             "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\The 5 Seas\\Alcom.lnk",
             "C:\\The_5_Seas\\alcom-mate\\run.bat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transcriber",
+      "name": "Video Transcriber",
+      "description": "Subtitles, chapters and summary",
+      "steps": [
+        {
+          "type": "app",
+          "label": "Video Transcriber",
+          "paths": [
+            "C:\\The_5_Seas\\video-transcriber\\app.bat"
           ]
         }
       ]
